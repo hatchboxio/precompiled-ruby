@@ -180,8 +180,8 @@ jobs:
           fi
 
           # Save changelog body to file (handles multiline content). GitHub rejects release
-          # notes over 125000 characters, so link to a changelog that leaves no room for ours.
-          changelog=$(echo "$release_info" | jq -r 'if (.body // "" | length) > 120000 then "[Full changelog](\(.url))" else .body // empty end')
+          # notes over 125000 characters, so link to a changelog that leaves no room for our own lines.
+          changelog=$(echo "$release_info" | jq -r 'if (.body | length) > 120000 then "[Full changelog](\(.url))" else .body // empty end')
           if [[ -n "$changelog" ]]; then
             echo "$changelog" > /tmp/ruby_changelog.md
             echo "has_changelog=true" >> "$GITHUB_OUTPUT"
