@@ -165,8 +165,8 @@ jobs:
           # Convert version format: 3.4.1 -> v3_4_1 (but Ruby 4.x uses v4.0.0 format)
           ruby_tag="v${VERSION//./_}"
           # Fetch release info from ruby/ruby repo (try underscore format first, then dot format)
-          release_info=$(gh release view "$ruby_tag" --repo ruby/ruby --json publishedAt,body 2>/dev/null || \
-                         gh release view "v${VERSION}" --repo ruby/ruby --json publishedAt,body 2>/dev/null || echo "{}")
+          release_info=$(gh release view "$ruby_tag" --repo ruby/ruby --json publishedAt,body,url 2>/dev/null || \
+                         gh release view "v${VERSION}" --repo ruby/ruby --json publishedAt,body,url 2>/dev/null || echo "{}")
 
           release_date=$(echo "$release_info" | jq -r '.publishedAt // empty')
           if [[ -n "$release_date" ]]; then
@@ -179,8 +179,9 @@ jobs:
             echo "Could not find Ruby release date for $ruby_tag"
           fi
 
-          # Save changelog body to file (handles multiline content)
-          changelog=$(echo "$release_info" | jq -r '.body // empty')
+          # Save changelog body to file (handles multiline content). GitHub rejects release
+          # notes over 125000 characters, so link to a changelog that leaves no room for ours.
+          changelog=$(echo "$release_info" | jq -r 'if (.body // "" | length) > 120000 then "[Full changelog](\(.url))" else .body // empty end')
           if [[ -n "$changelog" ]]; then
             echo "$changelog" > /tmp/ruby_changelog.md
             echo "has_changelog=true" >> "$GITHUB_OUTPUT"
