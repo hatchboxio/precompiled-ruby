@@ -529,6 +529,9 @@ class PortableRubyPackage
       "--prefix=#{@install_prefix}",
       "--with-out-ext=#{out_ext.uniq.join(",")}",
       "--without-gmp",
+      # The build container has valgrind's headers and the servers these run on don't. Left on,
+      # ruby/config.h says they're there, and gems that take its word (zlib) fail to compile.
+      "--without-valgrind",
       "--disable-dependency-tracking",
       "--with-libyaml-dir=#{libyaml}"
     ]
